@@ -2,7 +2,6 @@
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("lead-form");
     const modal = document.getElementById("project-request");
-    const dialog = modal && modal.querySelector(".lead-modal-dialog");
     const contact = document.getElementById("lead-contact");
     const success = document.getElementById("lead-success");
     const successReference = document.getElementById("lead-reference");
@@ -11,10 +10,10 @@
     const openers = document.querySelectorAll(
       '[data-open-lead-modal], a[href="#project-request"]',
     );
-    let lastTrigger = null;
+    let key = "";
     let busy = false;
 
-    if (!form || !modal || !dialog || !contact || !success || !error) return;
+    if (!form || !modal || !contact || !success || !error) return;
 
     function locale() {
       return (document.documentElement.lang || "ru").slice(0, 2).toLowerCase();
@@ -31,21 +30,37 @@
 
     function updateTextualFields() {
       const dictionaryValue = dictionary();
-      document.querySelectorAll("[data-translate-placeholder]").forEach(function (element) {
-        const key = element.getAttribute("data-translate-placeholder");
-        if (key && dictionaryValue[key]) element.setAttribute("placeholder", dictionaryValue[key]);
-      });
+      document
+        .querySelectorAll("[data-translate-placeholder]")
+        .forEach(function (element) {
+          const key = element.getAttribute("data-translate-placeholder");
+          if (key && dictionaryValue[key])
+            element.setAttribute("placeholder", dictionaryValue[key]);
+        });
       updateContactPlaceholder();
     }
 
     function updateContactPlaceholder() {
-      const method = form.querySelector('input[name="contact_method"]:checked')?.value || "whatsapp";
+      const method =
+        form.querySelector('input[name="contact_method"]:checked')?.value ||
+        "whatsapp";
       contact.placeholder = text(
         "lead-contact-placeholder-" + method,
-        method === "email" ? "name@company.com" : method === "telegram" ? "@username" : "+86 ...",
+        method === "email"
+          ? "name@company.com"
+          : method === "telegram"
+            ? "@username"
+            : "+86 ...",
       );
-      contact.type = method === "email" ? "email" : "text";
-      contact.autocomplete = method === "email" ? "email" : method === "whatsapp" ? "tel" : "off";
+      contact.type =
+        method === "email" ? "email" : method === "whatsapp" ? "tel" : "text";
+      contact.removeAttribute("pattern");
+      if (method === "whatsapp")
+        contact.pattern = String.raw`(?=(?:[^0-9]*[0-9]){7,15}[^0-9]*$)[+0-9\s\(\)\-]+`;
+      if (method === "email") contact.pattern = String.raw`.+@.+\..+`;
+      contact.title = contact.placeholder;
+      contact.autocomplete =
+        method === "email" ? "email" : method === "whatsapp" ? "tel" : "off";
       contact.setAttribute("aria-label", text("lead-contact-label", "Contact"));
     }
 
@@ -54,40 +69,37 @@
       error.hidden = !message;
     }
 
-    function openModal(trigger) {
-      lastTrigger = trigger || document.activeElement;
-      modal.classList.add("is-open");
-      modal.setAttribute("aria-hidden", "false");
-      document.body.classList.add("lead-modal-open");
-      window.setTimeout(function () {
-        form.querySelector('input[name="name"]')?.focus({ preventScroll: true });
-      }, 30);
+    const scrollPanel = modal.querySelector(".lead-capture-shell");
+
+    function openModal() {
+      if (modal.open) return;
+      document.documentElement.classList.add("lead-modal-open");
+      modal.showModal();
+      scrollPanel.scrollTop = 0;
+      if (!success.hidden) success.focus();
     }
 
     function resetFormState() {
+      key = "";
       form.reset();
+      scrollPanel.scrollTop = 0;
       form.hidden = false;
       success.hidden = true;
       setError("");
-      const submit = form.querySelector(".lead-submit");
-      if (submit) submit.disabled = false;
       updateContactPlaceholder();
     }
 
     function closeModal() {
-      if (busy) return;
-      modal.classList.remove("is-open");
-      modal.setAttribute("aria-hidden", "true");
-      document.body.classList.remove("lead-modal-open");
-      window.setTimeout(resetFormState, 220);
-      if (lastTrigger && typeof lastTrigger.focus === "function") {
-        lastTrigger.focus({ preventScroll: true });
+      modal.close();
+      document.documentElement.classList.remove("lead-modal-open");
+      if (location.hash === "#project-request") {
+        history.replaceState(
+          history.state,
+          "",
+          location.pathname + location.search,
+        );
       }
-    }
-
-    function requestKey() {
-      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
-      return "panzzi-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+      if (!success.hidden) resetFormState();
     }
 
     function contactValue(method, value) {
@@ -96,48 +108,56 @@
       return { phone: clean };
     }
 
-    form.querySelectorAll('input[name="contact_method"]').forEach(function (input) {
-      input.addEventListener("change", updateContactPlaceholder);
-    });
+    form
+      .querySelectorAll('input[name="contact_method"]')
+      .forEach(function (input) {
+        input.addEventListener("change", updateContactPlaceholder);
+      });
 
     openers.forEach(function (button) {
       button.addEventListener("click", function (event) {
         event.preventDefault();
-        openModal(button);
+        openModal();
       });
     });
 
-    modal.querySelectorAll("[data-close-lead-modal]").forEach(function (button) {
-      button.addEventListener("click", closeModal);
+    modal
+      .querySelectorAll("[data-close-lead-modal]")
+      .forEach(function (button) {
+        button.addEventListener("click", closeModal);
+      });
+
+    modal.addEventListener("cancel", function (event) {
+      event.preventDefault();
+      closeModal();
     });
 
-    document.addEventListener("keydown", function (event) {
-      if (!modal.classList.contains("is-open")) return;
-      if (event.key === "Escape") {
-        event.preventDefault();
+    modal.addEventListener("click", function (event) {
+      if (event.target !== modal) return;
+      const bounds = modal.getBoundingClientRect();
+      if (
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+      )
         closeModal();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusable = Array.from(dialog.querySelectorAll("button, input, select, textarea, [href]")).filter(function (node) {
-        return !node.disabled && node.offsetParent !== null;
-      });
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+    });
+
+    form.addEventListener("input", function () {
+      key = "";
+      setError("");
     });
 
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (busy) return;
       setError("");
+      for (const field of form.querySelectorAll(
+        "[required]:is(input:not([type=checkbox]), textarea)",
+      )) {
+        field.value = field.value.trim();
+      }
       if (!form.checkValidity()) {
         form.reportValidity();
         return;
@@ -145,23 +165,21 @@
       const values = new FormData(form);
       const method = String(values.get("contact_method") || "whatsapp");
       const value = String(values.get("contact") || "").trim();
-      if (!value) {
-        setError(text("lead-error", "Enter your contact details."));
-        contact.focus();
-        return;
-      }
       if (String(values.get("website") || "").trim()) return;
 
-      const submit = form.querySelector(".lead-submit");
       busy = true;
-      if (submit) submit.disabled = true;
+      for (const field of form.elements) field.disabled = true;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
       try {
-        const selected = form.querySelector('select[name="project_type"] option:checked');
+        const selected = form.querySelector(
+          'select[name="project_type"] option:checked',
+        );
         const lang = locale();
         const payload = {
           consent: true,
           site: "PANZZI",
-          key: requestKey(),
+          key: (key ||= crypto.randomUUID()),
           scenario: "A",
           lang: lang === "ru" ? "ru" : "en",
           existing: false,
@@ -174,31 +192,51 @@
             country: String(values.get("country") || "").trim(),
             category: selected?.textContent?.trim() || "",
             detail: String(values.get("detail") || "").trim(),
+            comment:
+              method === "telegram"
+                ? "Telegram"
+                : method === "whatsapp"
+                  ? "WhatsApp"
+                  : "Email",
             ...contactValue(method, value),
           },
         };
         const endpoint =
-          document.querySelector('meta[name="enquiry-endpoint"]')?.getAttribute("content") ||
+          document
+            .querySelector('meta[name="enquiry-endpoint"]')
+            ?.getAttribute("content") ||
           window.PANZZI_ENQUIRY_ENDPOINT ||
           "/enquiry";
         const body = new FormData();
         body.set("payload", JSON.stringify(payload));
-        const response = await fetch(endpoint, { method: "POST", body });
-        const result = await response.json().catch(function () { return {}; });
-        if (!response.ok || !result.number) throw new Error(String(response.status));
+        const response = await fetch(endpoint, {
+          method: "POST",
+          body,
+          signal: controller.signal,
+        });
+        const result = await response.json().catch(function () {
+          return {};
+        });
+        if (!response.ok || !result.number)
+          throw new Error(String(response.status));
         form.hidden = true;
         successReference.textContent = result.number;
         success.hidden = false;
-        success.focus({ preventScroll: true });
+        scrollPanel.scrollTop = 0;
+        if (modal.open) success.focus({ preventScroll: true });
       } catch (requestError) {
         setError(
           requestError instanceof Error && requestError.message === "429"
             ? text("lead-rate-limit", "Please wait a moment and try again.")
-            : text("lead-error", "The enquiry could not be sent. Please try again."),
+            : text(
+                "lead-error",
+                "The enquiry could not be sent. Please try again.",
+              ),
         );
       } finally {
         busy = false;
-        if (submit) submit.disabled = false;
+        clearTimeout(timeout);
+        for (const field of form.elements) field.disabled = false;
       }
     });
 
@@ -207,9 +245,22 @@
       form.querySelector('input[name="name"]')?.focus({ preventScroll: true });
     });
 
+    if (
+      location.hash === "#project-request" &&
+      new URLSearchParams(location.search).get("type") === "china"
+    ) {
+      form.elements.project_type.value = "china";
+      const url = new URL(location.href);
+      url.searchParams.delete("type");
+      history.replaceState(history.state, "", url);
+    }
     updateTextualFields();
-    const languageObserver = new MutationObserver(updateTextualFields);
-    languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-    if (window.location.hash === "#project-request") openModal(null);
+    document.addEventListener("panzzi:languagechange", updateTextualFields);
+    function syncHash() {
+      if (location.hash === "#project-request") openModal();
+      else if (modal.open) closeModal();
+    }
+    window.addEventListener("hashchange", syncHash);
+    syncHash();
   });
 })();

@@ -153,6 +153,7 @@ document.addEventListener("DOMContentLoaded", function () {
     saveLanguage(language);
     applyTranslations(language);
     updateLanguageSelector(language);
+    document.dispatchEvent(new Event("panzzi:languagechange"));
     closeLanguageMenu();
   }
 

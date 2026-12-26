@@ -26,33 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
     e.setAttribute("loading", "lazy");
   });
 });
-const burgerMenu = document.getElementById("burger-menu"),
-  navMenu = document.getElementById("nav-menu"),
-  navbar = document.getElementById("navbar"),
-  navOverlay = document.getElementById("nav-overlay");
-burgerMenu &&
-  navMenu &&
-  (burgerMenu.addEventListener("click", () => {
-    (burgerMenu.classList.toggle("active"),
-      navMenu.classList.toggle("active"),
-      document.body.classList.toggle("menu-open"),
-      navOverlay && navOverlay.classList.toggle("active"));
-  }),
-  document.querySelectorAll(".nav-link").forEach((e) => {
-    e.addEventListener("click", () => {
-      (burgerMenu.classList.remove("active"),
-        navMenu.classList.remove("active"),
-        document.body.classList.remove("menu-open"),
-        navOverlay && navOverlay.classList.remove("active"));
-    });
-  }),
-  navOverlay &&
-    navOverlay.addEventListener("click", () => {
-      (burgerMenu.classList.remove("active"),
-        navMenu.classList.remove("active"),
-        document.body.classList.remove("menu-open"),
-        navOverlay.classList.remove("active"));
-    }));
+const navbar = document.getElementById("navbar");
 let scrollTicking = !1;
 (window.addEventListener("scroll", () => {
   scrollTicking ||
@@ -94,57 +68,51 @@ let scrollTicking = !1;
       }),
       l(0));
   }));
-let activeDropdown = null;
-(document.querySelectorAll(".category-btn").forEach((e) => {
-  e.addEventListener("click", (t) => {
-    const i = e.nextElementSibling;
-    window.innerWidth <= 768 &&
-      (t.preventDefault(),
-      t.stopPropagation(),
-      document.querySelectorAll(".dropdown-menu").forEach((e) => {
-        e !== i && e.classList.remove("active");
-      }),
-      i.classList.toggle("active"),
-      (activeDropdown = i.classList.contains("active") ? i : null));
+const catalogNav = document.querySelector(".catalog-navigation");
+const mobileCategories = window.matchMedia("(max-width: 768px)");
+function closeCategories() {
+  catalogNav.querySelectorAll(".dropdown-menu.active").forEach((menu) => {
+    menu.classList.remove("active");
   });
-}),
-  document.addEventListener("click", (e) => {
-    window.innerWidth <= 768 &&
-      activeDropdown &&
-      !e.target.closest(".category-dropdown") &&
-      (activeDropdown.classList.remove("active"), (activeDropdown = null));
-  }),
-  document.querySelectorAll(".dropdown-column a").forEach((e) => {
-    e.addEventListener("click", (t) => {
-      t.preventDefault();
-      const i = e.getAttribute("href"),
-        a = document.querySelector(i);
-      if (
-        (window.innerWidth <= 768 &&
-          activeDropdown &&
-          (activeDropdown.classList.remove("active"), (activeDropdown = null)),
-        a)
-      ) {
-        const e =
-            document.querySelector(".catalog-navigation").offsetHeight + 70,
-          t = a.offsetTop - e - 20;
-        window.scrollTo({ top: t, behavior: "smooth" });
-      }
+}
+
+for (const button of catalogNav.querySelectorAll("button.category-btn")) {
+  button.addEventListener("click", () => {
+    if (!mobileCategories.matches) return;
+    const menu = button.nextElementSibling;
+    const open = !menu.classList.contains("active");
+    closeCategories();
+    menu.classList.toggle("active", open);
+  });
+}
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".category-dropdown")) closeCategories();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeCategories();
+});
+mobileCategories.addEventListener("change", closeCategories);
+
+// The sticky category bar wraps to different heights by language and viewport.
+function updateCatalogOffset() {
+  const offset = parseFloat(getComputedStyle(catalogNav).top) + catalogNav.offsetHeight + 16;
+  document.documentElement.style.setProperty("--catalog-offset", offset + "px");
+}
+updateCatalogOffset();
+new ResizeObserver(updateCatalogOffset).observe(catalogNav);
+
+for (const link of document.querySelectorAll(".dropdown-column a, .category-btn-link")) {
+  link.addEventListener("click", (event) => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    closeCategories();
+    updateCatalogOffset();
+    target.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
-  }),
-  document.querySelectorAll(".category-btn-link").forEach((e) => {
-    e.addEventListener("click", (t) => {
-      t.preventDefault();
-      const i = e.getAttribute("href"),
-        a = document.querySelector(i);
-      if (a) {
-        const e = document.querySelector(".catalog-navigation"),
-          t = e ? e.offsetHeight + 70 : 90,
-          i = a.offsetTop - t - 20;
-        window.scrollTo({ top: i, behavior: "smooth" });
-      }
-    });
-  }));
+  });
+}
 const products = [
     {
       id: 1,

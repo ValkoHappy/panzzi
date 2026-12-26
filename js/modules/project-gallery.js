@@ -125,6 +125,9 @@ export function initProjectGallery() {
     ((currentGalleryImages = galleryData[e] || []),
       (currentGalleryIndex = 0),
       (currentVideoElement = null));
+    document.querySelectorAll(".gallery-nav, .gallery-thumbnails-container").forEach((element) => {
+      element.style.display = currentGalleryImages.length > 1 ? "" : "none";
+    });
     const t = document.querySelector(".main-gallery-slide"),
       o = document.querySelector(".gallery-thumbnails");
     if (

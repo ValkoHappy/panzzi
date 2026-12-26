@@ -23,6 +23,8 @@ ALLOWED_ORIGINS=https://www.panzzi.example.com
 
 `ALLOWED_ORIGINS` принимает список через запятую. Если PANZZi работает через reverse proxy на том же домене, что и форма, относительный endpoint `/enquiry` можно оставить без изменений.
 
+Текущая публикация PANZZi использует `https://jinyao-production.up.railway.app/enquiry`, пока домен не переведён на общий reverse proxy. После переноса статики на тот же сервер замените значение `meta[name="enquiry-endpoint"]` в `index.html` на `/enquiry`.
+
 ## Пример reverse proxy на одном VPS
 
 Статические файлы PANZZi остаются в `/srv/panzzi`, а приложение JINYAO слушает `127.0.0.1:3100`.

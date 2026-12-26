@@ -19,7 +19,7 @@ html.lead-modal-open {
   border-radius: 20px;
   overflow: hidden;
   color: var(--color-dark);
-  background: #fff;
+  background: transparent;
   text-align: left;
 }
 
@@ -96,6 +96,7 @@ html.lead-modal-open {
   text-wrap: balance;
 }
 .lead-form-panel {
+  background: #fff;
   padding: 26px 32px 30px;
 }
 .lead-field,

@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="supported-languages" content="ru, en, de, zh" />
+  <meta name="enquiry-endpoint" content="/enquiry" />
   <script src="js/i18n-init.js?v=20261027"></script>
 
   <!-- Yandex.Metrika counter -->
@@ -120,6 +121,7 @@
   <!-- Styles -->
   <link rel="stylesheet" href="style/style.css?v=20260825-2" />
   <link rel="stylesheet" href="style/contact-section.css?v=20260825-4" />
+  <link rel="stylesheet" href="style/lead-form.css?v=20261227-1" />
 </head>
 
 <body>
@@ -258,7 +260,7 @@
             материалы напрямую от проверенных производителей в Китае.
           </p>
           <div style="margin-top: 30px">
-            <a href="#contacts" class="btn" data-translate="contact-us">Связаться с нами</a>
+            <a href="#project-request" class="btn" data-open-lead-modal data-translate="contact-us">Связаться с нами</a>
           </div>
         </div>
         <div class="about-image">
@@ -747,7 +749,7 @@
             Оставьте заявку и мы предложим лучшее решение для вашего проекта
           </p>
         </div>
-        <a href="#contacts" class="btn btn-outline" data-translate="cta-button">Обсудить проект</a>
+        <a href="#project-request" class="btn btn-outline" data-open-lead-modal data-translate="cta-button">Обсудить проект</a>
       </div>
     </div>
   </section>
@@ -763,6 +765,9 @@
         <p data-translate="contact-description">
           Свяжитесь с нами через удобный для вас мессенджер или социальную
           сеть. Мы ответим в кратчайшие сроки и поможем с вашим проектом.
+        </p>
+        <p class="contact-form-cta">
+          <a href="#project-request" class="btn" data-open-lead-modal data-translate="lead-open">Оставить заявку</a>
         </p>
 
         <div class="contact-methods">
@@ -816,6 +821,70 @@
           <a class="contact-map-link" href="https://www.openstreetmap.org/search?query=Room%20210-1%2C%20Building%204%2C%20M50%20Creative%20Park%2C%20No.%2050%20Moganshan%20Road%2C%20Putuo%20District%2C%20Shanghai#map=18/31.249975/121.444802" target="_blank" rel="noopener" data-translate="map-open">
             Открыть карту
           </a>
+        </div>
+
+        <div class="lead-modal" id="project-request" aria-hidden="true">
+          <div class="lead-modal-backdrop" data-close-lead-modal></div>
+          <div class="lead-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="lead-modal-title">
+            <button type="button" class="lead-modal-close" data-close-lead-modal data-translate-aria-label="lead-close" aria-label="Закрыть форму">×</button>
+            <div class="lead-capture-shell">
+              <div class="lead-capture-intro">
+                <span class="lead-eyebrow" data-translate="lead-modal-label">Заявка на проект</span>
+                <h2 id="lead-modal-title" data-translate="lead-modal-title">Расскажите о задаче</h2>
+                <p data-translate="lead-modal-description">Оставьте контакты и коротко опишите проект. Мы вернёмся с понятным следующим шагом.</p>
+                <div class="lead-capture-points" aria-hidden="true">
+                  <span><i class="fas fa-check"></i><b>01</b><em data-translate="lead-point-1">Уточним задачу</em></span>
+                  <span><i class="fas fa-check"></i><b>02</b><em data-translate="lead-point-2">Подберём решение</em></span>
+                  <span><i class="fas fa-check"></i><b>03</b><em data-translate="lead-point-3">Согласуем следующий шаг</em></span>
+                </div>
+                <div class="lead-capture-signature"><span>PANZZi</span><small data-translate="lead-signature">Комплектация и поставки из Китая</small></div>
+              </div>
+              <div class="lead-form-panel">
+                <form id="lead-form" class="lead-form" novalidate>
+                  <div class="lead-form-heading">
+                    <span data-translate="lead-form-heading">Контактные данные</span>
+                    <span class="lead-required" aria-hidden="true">*</span>
+                  </div>
+                  <div class="lead-field-grid">
+                    <label class="lead-field"><span data-translate="lead-name">Ваше имя</span><input name="name" type="text" autocomplete="name" required maxlength="120" /></label>
+                    <label class="lead-field"><span data-translate="lead-company">Компания</span><input name="company" type="text" autocomplete="organization" maxlength="120" /></label>
+                  </div>
+                  <label class="lead-field"><span data-translate="lead-country">Страна проекта</span><input name="country" type="text" autocomplete="country-name" maxlength="120" /></label>
+                  <label class="lead-field"><span data-translate="lead-project-type">Что нужно подобрать</span>
+                    <select name="project_type">
+                      <option value="full" data-translate="lead-type-full">Комплексное оснащение</option>
+                      <option value="furniture" data-translate="lead-type-furniture">Мебель</option>
+                      <option value="lighting" data-translate="lead-type-lighting">Освещение</option>
+                      <option value="tableware" data-translate="lead-type-tableware">Посуда</option>
+                      <option value="materials" data-translate="lead-type-materials">Материалы для интерьера</option>
+                      <option value="china" data-translate="lead-type-china">Запуск проекта в Китае</option>
+                    </select>
+                  </label>
+                  <fieldset class="lead-method-fieldset">
+                    <legend data-translate="lead-contact-label">Как с вами связаться</legend>
+                    <div class="lead-methods" role="radiogroup">
+                      <label><input type="radio" name="contact_method" value="email" /><span data-translate="lead-contact-email">Почта</span></label>
+                      <label><input type="radio" name="contact_method" value="whatsapp" checked /><span data-translate="lead-contact-whatsapp">WhatsApp</span></label>
+                      <label><input type="radio" name="contact_method" value="telegram" /><span data-translate="lead-contact-telegram">Telegram</span></label>
+                    </div>
+                  </fieldset>
+                  <label class="lead-field"><span data-translate="lead-contact-label">Как с вами связаться</span><input id="lead-contact" name="contact" type="text" required maxlength="250" autocomplete="tel" /></label>
+                  <label class="lead-field"><span data-translate="lead-detail">Что нужно сделать</span><textarea name="detail" required maxlength="3500" data-translate-placeholder="lead-detail-placeholder" placeholder="Город, формат проекта, сроки, количество или ссылка на референс"></textarea></label>
+                  <label class="lead-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+                  <label class="lead-consent"><input name="consent" type="checkbox" required /><span data-translate="lead-consent">Согласен на обработку персональных данных</span></label>
+                  <p class="lead-form-error" id="lead-error" role="alert" hidden></p>
+                  <button type="submit" class="lead-submit"><span data-translate="lead-submit">Отправить заявку</span><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                </form>
+                <div class="lead-success" id="lead-success" role="status" tabindex="-1" hidden>
+                  <i class="fas fa-check-circle" aria-hidden="true"></i>
+                  <h3 data-translate="lead-success-title">Заявка принята</h3>
+                  <p data-translate="lead-success-text">Мы свяжемся с вами и уточним детали проекта.</p>
+                  <p><span data-translate="lead-reference">Номер заявки</span> <strong id="lead-reference"></strong></p>
+                  <button type="button" class="lead-new" id="lead-reset" data-translate="lead-new">Новая заявка</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -890,6 +959,7 @@
   <script type="module" src="js/forest-pavilions.js?v=20261027"></script>
   <script src="js/translations.js?v=20260914-1" defer></script>
   <script src="js/translations_scripts.js?v=20261027" defer></script>
+  <script src="js/lead-form.js?v=20261227-1" defer></script>
 </body>
 
 </html>

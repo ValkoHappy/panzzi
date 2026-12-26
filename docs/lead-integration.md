@@ -4,12 +4,16 @@ PANZZi использует тот же серверный поток заяво
 
 ## Как работает поток
 
-1. Форма на `index.html` отправляет `multipart/form-data` на `/enquiry`.
-2. Reverse proxy направляет этот путь в приложение JINYAO на порту 3100.
+1. Общий скрипт `js/lead-form.js` открывает диалог на главной, на странице клиентов и в разделе запуска в Китае. Он отправляет `multipart/form-data` с `quick: true` на адрес из `meta[name="enquiry-endpoint"]`.
+2. Сейчас браузер отправляет запрос на Railway. После переезда на VPS reverse proxy направит его в приложение JINYAO на порту 3100.
 3. JINYAO сохраняет запись в коллекции `leads` и создаёт уведомления через существующую очередь `deliveries`.
 4. В Payload Admin заявка видна в разделе «Заявки JINYAO и PANZZi». У неё источник начинается с `PANZZI`, например `PANZZI /ru/contacts`.
 
 Дублирование заявки предотвращается UUID ключом, который создаётся в браузере для каждой отправки. Отдельные повторные попытки с тем же ключом возвращают уже созданный номер.
+
+## Короткая форма
+
+Для заявки нужны один контакт и согласие. Поле принимает телефон, электронную почту, Telegram в формате @username или ссылку t.me. Комментарий необязателен. Тема и путь источника зависят от кнопки с атрибутом `data-open-lead-modal`. Используются пути `/about`, `/project`, `/contacts`, `/clients/meeting` и `/china-entry` с префиксом языка. Включённый язык хранится в источнике. Для системных писем DE и ZH используют EN.
 
 ## Переменные JINYAO
 
@@ -23,7 +27,7 @@ ALLOWED_ORIGINS=https://www.panzzi.example.com
 
 `ALLOWED_ORIGINS` принимает список через запятую. Если PANZZi работает через reverse proxy на том же домене, что и форма, относительный endpoint `/enquiry` можно оставить без изменений.
 
-Текущая публикация PANZZi использует `https://jinyao-production.up.railway.app/enquiry`, пока домен не переведён на общий reverse proxy. После переноса статики на тот же сервер замените значение `meta[name="enquiry-endpoint"]` в `index.html` на `/enquiry`.
+Текущая публикация PANZZi использует `https://jinyao-production.up.railway.app/enquiry`, пока домен не переведён на общий reverse proxy. После переноса статики на тот же сервер замените значение `meta[name="enquiry-endpoint"]` в `index.html`, `clients.html` и `china-entry.html` на `/enquiry`.
 
 ## Пример reverse proxy на одном VPS
 

@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="enquiry-endpoint" content="https://jinyao-production.up.railway.app/enquiry" />
   <meta name="supported-languages" content="ru, en, de, zh" />
   <script src="js/i18n-init.js?v=20261027"></script>
 
@@ -49,6 +50,7 @@
   <!-- Styles -->
   <link rel="stylesheet" href="style/style.css?v=20261226-3" />
   <script type="module" src="js/modules/menu.js?v=20261226-3"></script>
+  <link rel="stylesheet" href="style/lead-form.css?v=20261226-5" />
 </head>
 
 <body>
@@ -269,7 +271,7 @@
               </div>
             </section>
           </div>
-          <a href="index.html#project-request" class="btn" data-translate="office-appointment">Записаться на встречу</a>
+          <a href="#project-request" data-open-lead-modal="meeting" class="btn" data-translate="office-appointment">Записаться на встречу</a>
         </div>
       </div>
     </div>
@@ -344,8 +346,9 @@
   </footer>
 
   <script type="module" src="js/scripts.js?v=20261226-3"></script>
-  <script src="js/translations.js?v=20260815-4" defer></script>
+  <script src="js/translations.js?v=20261226-5" defer></script>
   <script src="js/translations_scripts.js?v=20261226-3" defer></script>
+  <script src="js/lead-form.js?v=20261226-5" defer></script>
 </body>
 
 </html>
